@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Board of Education – Examination Results</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+}
+.box {
+    max-width: 450px;
+    margin: 40px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+h2 { color: #003366; }
+input {
+    width: 90%;
+    padding: 10px;
+    font-size: 16px;
+    margin-top: 10px;
+}
+button {
+    margin-top: 15px;
+    padding: 10px 22px;
+    font-size: 16px;
+    background: #003366;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+#result {
+    margin-top: 20px;
+}
+.memo {
+    border: 2px solid #000;
+    padding: 15px;
+    font-size: 14px;
+    text-align: left;
+}
+.memo h3 {
+    text-align: center;
+    margin: 5px 0;
+}
+.memo hr {
+    border: 0.5px solid #000;
+}
+.footer {
+    margin-top: 20px;
+    font-size: 12px;
+    color: gray;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>Board of Education</h2>
+<p>Examination Result Portal</p>
+
+<input type="text" id="hall" placeholder="Enter Hall Ticket Number">
+<input type="text" id="mobile" placeholder="Enter Registered Mobile Number">
+
+<button onclick="showResult()">View Result</button>
+
+<div id="result"></div>
+
+<button id="downloadBtn" onclick="downloadMemo()" style="display:none;">
+Download Marks Memo (PDF)
+</button>
+
+<div class="footer">
+© Board of Education | Official Result
+</div>
+</div>
+
+<!-- PDF Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<!-- QR Code Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+function generateSecretCode(hall) {
+    return "SEC-" + hall + "-" + Math.floor(100000 + Math.random() * 900000);
+}
+
+function showResult() {
+    var hall = document.getElementById("hall").value.toUpperCase();
+    var mobile = document.getElementById("mobile").value;
+    var r = document.getElementById("result");
+
+    var data = {
+        "DI0002": {name:"KOTTE DINESH VENKATA SAI", mobile:"8897021162", theory:17, viva:6},
+        "CH0003": {name:"KOTTE CHARANYA", mobile:"8897021162", theory:11, viva:7},
+        "HA0004": {name:"PUTTANEEDI HARSHITHA", mobile:"8519875568", theory:11, viva:7},
+        "JA0005": {name:"VALISETTY JAYALAKSHMI", mobile:"7993769377", theory:10.5, viva:7},
+        "GN0006": {name:"THOTA GNANA SRI", mobile:"9398078216", theory:12.5, viva:7.5},
+        "SA0007": {name:"SK. SAI SRI", mobile:"8008464060", theory:8, viva:5}
+    };
+
+    if (data[hall] && data[hall].mobile === mobile) {
+        var total = data[hall].theory + data[hall].viva;
+        var secret = generateSecretCode(hall);
+
+        r.innerHTML = `
+        <div id="memo" class="memo">
+            <h3>BOARD OF EDUCATION</h3>
+            <p style="text-align:center;"><b>OFFICIAL MARKS MEMO</b></p>
+            <hr>
+
+            <p><b>Hall Ticket Number :</b> ${hall}</p>
+            <p><b>Candidate Name :</b> ${data[hall].name}</p>
+            <p><b>Secret Code :</b> ${secret}</p>
+
+            <div id="qrcode" style="text-align:center;margin:10px 0;"></div>
+
+            <hr>
+            <p><b>Theory Marks :</b> ${data[hall].theory}</p>
+            <p><b>Viva-Voce Marks :</b> ${data[hall].viva}</p>
+            <p><b>Total Marks :</b> ${total}</p>
+
+            <hr>
+            <p><b>Secretary</b><br>
+            Board of Education<br>
+            Ubbarapu Venkata Geetha Charan</p>
+
+            <p><b>Date of Issue :</b> 25-12-2025</p>
+        </div>
+        `;
+
+        new QRCode(document.getElementById("qrcode"), {
+            text: hall,
+            width: 100,
+            height: 100
+        });
+
+        document.getElementById("downloadBtn").style.display = "inline-block";
+    } else {
+        r.innerHTML = "<p style='color:red;'>Invalid Hall Ticket Number or Mobile Number</p>";
+        document.getElementById("downloadBtn").style.display = "none";
+    }
+}
+
+function downloadMemo() {
+    html2pdf().from(document.getElementById("memo")).save("Marks_Memo.pdf");
+}
+</script>
+
+</body>
+</html>
